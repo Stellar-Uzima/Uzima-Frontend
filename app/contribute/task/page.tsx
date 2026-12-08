@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
+import { logError } from "@/lib/error-logger";
 
 const taskSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters"),
@@ -50,6 +51,7 @@ type TaskFormData = z.infer<typeof taskSchema>;
 export default function ContributeTaskPage() {
   const [step, setStep] = useState(1);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [compressing, setCompressing] = useState(false);
   const { isOnline, queueTask, pendingCount } = useOfflineSync();
 
@@ -133,18 +135,26 @@ export default function ContributeTaskPage() {
   };
 
   const onSubmit = async (data: TaskFormData) => {
-    try {
-      if (isOnline) {
-        console.log("Task submitted online:", data);
-      } else {
-        await queueTask(data);
-        console.log("Task queued for offline sync:", data);
-      }
+    if (isOnline) {
+      setSubmitError(
+        "Task submission is not connected to a backend yet. Your task was not sent; its draft remains saved on this device.",
+      );
+      return;
+    }
 
+    try {
+      await queueTask(data);
       localStorage.removeItem("uzima_task_draft");
+      setSubmitError(null);
       setIsSubmitted(true);
     } catch (error) {
-      console.error("Error submitting task:", error);
+      logError(
+        error instanceof Error ? error : new Error("Unable to save task locally"),
+        { componentName: "ContributeTaskPage" },
+      );
+      setSubmitError(
+        "This task could not be saved on this device. Your draft has been kept; please try again.",
+      );
     }
   };
 
@@ -154,14 +164,16 @@ export default function ContributeTaskPage() {
         <div className="bg-green-100 p-4 rounded-full mb-6">
           <CheckCircle2 className="w-16 h-16 text-green-600" />
         </div>
-        <h2 className="text-3xl font-bold mb-2">Under Review</h2>
+        <h2 className="text-3xl font-bold mb-2">Saved on this device</h2>
         <p className="text-muted-foreground text-center max-w-sm mb-8">
-          Your health task has been queued for verification. Our medical board
-          will validate the details within 24-48 hours.
+          This task has not been submitted for review and is not eligible for
+          XLM rewards yet. It is stored in this browser until the task
+          submission backend is connected.
         </p>
         <Button
           onClick={() => {
             setIsSubmitted(false);
+            setSubmitError(null);
             methods.reset();
             setStep(1);
           }}
@@ -235,6 +247,10 @@ export default function ContributeTaskPage() {
               onSubmit={methods.handleSubmit(onSubmit)}
               className="space-y-8"
             >
+              <ErrorMessage
+                message={submitError}
+                onDismiss={() => setSubmitError(null)}
+              />
               {step === 1 && (
                 <div className="space-y-6 animate-in slide-in-from-left-4">
                   <div className="space-y-2">
@@ -357,7 +373,7 @@ export default function ContributeTaskPage() {
               {step === 2 && (
                 <div className="space-y-6 animate-in slide-in-from-right-4">
                   <div className="space-y-4">
-                    <Label>Stellar XLM Reward Amount</Label>
+                    <Label>Proposed Stellar XLM Reward Amount</Label>
                     <div className="grid grid-cols-4 gap-2">
                       {[5, 10, 20, 50].map((val) => (
                         <Button

@@ -2,11 +2,10 @@
 
 import { useState, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import  AuthHeader  from "@/components/auth/AuthHeader";
 
@@ -22,10 +21,8 @@ const signInSchema = z.object({
 type SignInFormValues = z.infer<typeof signInSchema>;
 
 export default function SignInPage() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [shakeBtn, setShakeBtn] = useState(false);
 
@@ -43,36 +40,22 @@ export default function SignInPage() {
     mode: "onTouched",
   });
 
-  const onSubmit = async (data: SignInFormValues) => {
-    setIsLoading(true);
-    setGlobalError(null);
-
-    // Mock network request
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    // Mock: trigger a server-side auth error for this specific test email.
-    if (data.email === "error@test.com") {
-      setGlobalError("Incorrect email or password. Please try again.");
-      setIsLoading(false);
-      triggerShake();
-      return;
-    }
-
-    // On success, redirect
-    router.push("/dashboard");
+  const onSubmit = () => {
+    setGlobalError(
+      "Sign-in is unavailable because authentication is not connected to a backend yet.",
+    );
+    triggerShake();
   };
 
   const onInvalidSubmit = useCallback(() => {
     triggerShake();
   }, [triggerShake]);
 
-  const handleForgotPasswordSubmit = async (e: React.FormEvent) => {
+  const handleForgotPasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsLoading(false);
-    setForgotPasswordMode(false);
-    // Returning to login state after mock email sent
+    setGlobalError(
+      "Password reset is unavailable because authentication is not connected to a backend yet.",
+    );
   };
 
   return (
@@ -104,6 +87,10 @@ export default function SignInPage() {
 
           {forgotPasswordMode ? (
             <form onSubmit={handleForgotPasswordSubmit} className="space-y-6">
+              <ErrorMessage
+                message={globalError}
+                onDismiss={() => setGlobalError(null)}
+              />
               <div className="space-y-2">
                 <Label htmlFor="reset-email" className="text-earth font-medium">Email Address</Label>
                 <Input
@@ -117,17 +104,9 @@ export default function SignInPage() {
               </div>
               <Button
                 type="submit"
-                disabled={isLoading}
                 className="w-full bg-terra hover:bg-earth text-white rounded-full py-6 text-base font-medium transition-all"
               >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Sending link...
-                  </>
-                ) : (
-                  "Send Reset Link"
-                )}
+                Send Reset Link
               </Button>
               <div className="text-center mt-4">
                 <button
@@ -228,19 +207,11 @@ export default function SignInPage() {
               {/* Submit Button */}
               <Button
                 type="submit"
-                disabled={isLoading}
                 className={`w-full bg-terra hover:bg-earth text-white rounded-full py-6 mt-2 text-base font-medium transition-all ${
                   shakeBtn ? "animate-[shake_0.5s_ease-in-out]" : ""
                 }`}
               >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Signing in...
-                  </>
-                ) : (
-                  "Sign In"
-                )}
+                Sign In
               </Button>
 
               {/* Divider */}

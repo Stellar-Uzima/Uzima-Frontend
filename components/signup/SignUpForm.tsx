@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,14 +9,12 @@ import {
   Eye,
   EyeOff,
   Gift,
-  Loader2,
   CheckCircle2,
   XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import {
-  clearStoredReferralCode,
   normalizeReferralCode,
   readStoredReferralCode,
   storeReferralCode,
@@ -273,14 +270,10 @@ interface SignUpFormProps {
 }
 
 export default function SignUpForm({ initialReferralCode = null }: SignUpFormProps) {
-  const router = useRouter();
-
   // Password visibility toggles — local UI state only, not form state
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Async submission state
-  const [isLoading, setIsLoading] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
 
   // Code the visitor actually arrived with — drives the "invited by" banner
@@ -329,38 +322,10 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
   const confirmPasswordMatches =
     confirmPasswordValue !== "" && confirmPasswordValue === passwordValue;
 
-  const onSubmit = async (data: SignUpFormValues) => {
-    setIsLoading(true);
-    setGlobalError(null);
-
-    const { referralCode, confirmPassword, ...account } = data;
-    void confirmPassword;
-
-    // Referral attribution travels with the account payload; the backend awards
-    // the XLM once the referred user completes their first task.
-    const payload = {
-      ...account,
-      referralCode: normalizeReferralCode(referralCode) ?? undefined,
-    };
-
-    // Mock network latency — replace with your real API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    console.debug("[signup] payload", payload);
-
-    // Mock duplicate-email scenario so reviewers can see the global banner
-    if (data.email === "taken@example.com") {
-      setGlobalError(
-        "An account with this email already exists. Try signing in.",
-      );
-      setIsLoading(false);
-      return;
-    }
-
-    // Attribution has been handed over — don't reapply it to the next signup
-    clearStoredReferralCode();
-
-    // Success → redirect to onboarding
-    router.push("#");
+  const onSubmit = () => {
+    setGlobalError(
+      "Account creation is unavailable because authentication is not connected to a backend yet.",
+    );
   };
 
   return (
@@ -370,7 +335,7 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
           Create your free account
         </h1>
         <p className="text-muted text-sm">
-          Start earning XLM rewards in minutes.
+          Join the Uzima health professional community.
         </p>
       </div>
 
@@ -402,7 +367,6 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
                     placeholder="Legend4tech"
                     autoComplete="name"
                     className="rounded-xl"
-                    disabled={isLoading}
                     aria-required="true"
                     aria-invalid={!!fieldState.error}
                     {...field}
@@ -436,7 +400,6 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
                           "rounded-xl pr-10",
                           showValid && "border-emerald-500 ring-emerald-500/20",
                         )}
-                        disabled={isLoading}
                         aria-required="true"
                         aria-invalid={!!fieldState.error}
                         aria-describedby={fieldState.error ? "email-error" : undefined}
@@ -471,7 +434,6 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
                     placeholder="+234 801 234 5678"
                     autoComplete="tel"
                     className="rounded-xl"
-                    disabled={isLoading}
                     aria-required="true"
                     aria-invalid={!!fieldState.error}
                     {...field}
@@ -495,7 +457,6 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
                 <Select
                   onValueChange={field.onChange}
                   value={field.value}
-                  disabled={isLoading}
                 >
                   <FormControl>
                     <SelectTrigger id="country" className="rounded-xl w-full" aria-required="true">
@@ -536,7 +497,6 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
                       "rounded-xl uppercase",
                       referredBy && "border-emerald-500 ring-emerald-500/20",
                     )}
-                    disabled={isLoading}
                     aria-invalid={!!fieldState.error}
                     aria-describedby={referredBy ? "referral-hint" : undefined}
                     {...field}
@@ -549,7 +509,8 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
                   >
                     <Gift className="h-4 w-4" aria-hidden="true" />
                     You were invited with code{" "}
-                    <strong className="font-semibold">{referredBy}</strong> — you both earn XLM.
+                    <strong className="font-semibold">{referredBy}</strong>.
+                    Referral rewards require backend integration.
                   </p>
                 )}
                 <FormMessage role="alert" />
@@ -575,7 +536,6 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
                       placeholder="Min. 8 characters"
                       autoComplete="new-password"
                       className="rounded-xl pr-10"
-                      disabled={isLoading}
                       aria-required="true"
                       aria-describedby="password-hint password-strength"
                       aria-invalid={!!fieldState.error}
@@ -651,7 +611,6 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
                           ? "border-emerald-500 ring-emerald-500/20"
                           : "",
                       )}
-                      disabled={isLoading}
                       aria-required="true"
                       aria-invalid={!!fieldState.error}
                       {...field}
@@ -709,7 +668,6 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
                       onCheckedChange={(checked) =>
                         field.onChange(checked === true)
                       }
-                      disabled={isLoading}
                       className="mt-0.5 data-[state=checked]:bg-terra data-[state=checked]:border-terra"
                       aria-required="true"
                       aria-describedby="terms-error"
@@ -744,21 +702,10 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
           {/* Submit button  */}
           <Button
             type="submit"
-            disabled={isLoading}
             className="w-full bg-terra hover:bg-earth text-white rounded-full py-6 mt-2 text-base font-semibold transition-all hover:shadow-lg hover:shadow-terra/30 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
-            aria-label={isLoading ? "Submitting sign up form" : "Create account"}
+            aria-label="Create account"
           >
-            {isLoading ? (
-              <>
-                <Loader2
-                  className="mr-2 h-5 w-5 animate-spin"
-                  aria-hidden="true"
-                />
-                Submitting…
-              </>
-            ) : (
-              "Create Account →"
-            )}
+            Create Account →
           </Button>
 
           {/* Divider  */}

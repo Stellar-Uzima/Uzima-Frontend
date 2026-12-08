@@ -93,6 +93,8 @@ The Freighter integration requests wallet access and displays the returned publi
 3. Confirm contract network, contract ID, asset configuration, authorization, and transaction lifecycle with Uzima-Contracts.
 4. Implement and test a user-confirmed transaction flow; never put signing secrets in this frontend.
 
+Sign-in, account creation, password reset, and task submission currently report that their backend integration is unavailable; they do not create accounts, authenticate users, submit tasks, or award rewards. The dashboard metrics are sample data.
+
 ## Screenshots
 
 These are current PWA preview assets and can be replaced with current product screenshots:
