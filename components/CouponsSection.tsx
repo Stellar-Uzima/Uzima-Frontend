@@ -2,8 +2,16 @@
 
 import { useState, useEffect } from "react";
 
+interface CouponCardProps {
+  code: string;
+  discount: string;
+  expiresAt: string;
+  specialist: string;
+  description: string;
+}
+
 // Inline coupon card to avoid import issues
-function CouponCard({ code, discount, expiresAt, specialist, description }: any) {
+function CouponCard({ code, discount, expiresAt, specialist, description }: CouponCardProps) {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {

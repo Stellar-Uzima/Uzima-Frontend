@@ -1,0 +1,34 @@
+name: Feature request
+description: Propose a focused improvement.
+labels: [enhancement, frontend]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User need
+      description: What user problem or workflow should this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe a small, testable solution.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: "- [ ] ...\n- [ ] ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: integration
+    attributes:
+      label: External integration needed?
+      options:
+        - No
+        - Uzima-Backend
+        - Uzima-Contracts / Stellar
+        - Unsure

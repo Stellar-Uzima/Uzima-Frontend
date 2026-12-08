@@ -3,15 +3,25 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { getWalletBySession, setWalletForSession } from '@/lib/server/data/wallets';
 import { WALLET_SESSION_COOKIE, WALLET_SESSION_COOKIE_OPTIONS } from '@/lib/server/wallet-session';
+import { logError } from '@/lib/error-logger';
+import { z } from 'zod';
+
+const walletAddressSchema = z.string().regex(/^G[A-Z2-7]{55}$/, 'address must be a Stellar account public key');
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { address } = body || {};
-
-    if (!address || typeof address !== 'string') {
-      return NextResponse.json({ ok: false, error: 'address is required' }, { status: 400 });
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ ok: false, error: 'A valid JSON body is required' }, { status: 400 });
     }
+
+    const parsedBody = z.object({ address: walletAddressSchema }).safeParse(body);
+    if (!parsedBody.success) {
+      return NextResponse.json({ ok: false, error: 'A valid Stellar wallet address is required' }, { status: 400 });
+    }
+    const { address } = parsedBody.data;
 
     const cookieStore = await cookies();
     const sessionId = cookieStore.get(WALLET_SESSION_COOKIE)?.value ?? randomUUID();
@@ -21,7 +31,8 @@ export async function POST(request: Request) {
     const response = NextResponse.json({ ok: true, address: record.address });
     response.cookies.set(WALLET_SESSION_COOKIE, sessionId, WALLET_SESSION_COOKIE_OPTIONS);
     return response;
-  } catch (err) {
+  } catch (error) {
+    logError(error instanceof Error ? error : new Error(String(error)), { route: '/api/wallet/connect', method: 'POST' });
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }
@@ -42,7 +53,8 @@ export async function GET() {
 
     const record = await getWalletBySession(sessionId);
     return NextResponse.json({ ok: true, address: record?.address ?? null });
-  } catch (err) {
+  } catch (error) {
+    logError(error instanceof Error ? error : new Error(String(error)), { route: '/api/wallet/connect', method: 'GET' });
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }

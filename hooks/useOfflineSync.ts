@@ -66,7 +66,7 @@ export function useOfflineSync() {
     };
   }, [updatePendingCount]);
 
-  const queueTask = useCallback(async (taskData: any) => {
+  const queueTask = useCallback(async <T extends object>(taskData: T) => {
     try {
       const taskId = await offlineTaskQueue.addTask(taskData);
       await updatePendingCount();

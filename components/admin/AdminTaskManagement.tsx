@@ -34,6 +34,7 @@ export default function AdminTaskManagement() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
+  const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null);
 
   const [newTask, setNewTask] = useState({
     title: '',
@@ -64,20 +65,35 @@ export default function AdminTaskManagement() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newTask),
       });
+      if (!response.ok) throw new Error('Failed to create task.');
       const task = await response.json();
       setTasks(prev => [...prev, task]);
       setIsAdding(false);
       setNewTask({ title: '', category: 'Nutrition', rewardXLM: 0 });
       toast.success('Task created successfully!');
-    } catch (error) {
+    } catch {
       toast.error('Failed to create task.');
     }
   };
 
-  const handleDeactivate = async (id: string, currentStatus: string) => {
+  const handleDeactivate = async (id: string, currentStatus: Task['status']) => {
     const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-    setTasks(prev => prev.map(t => t.id === id ? { ...t, status: newStatus as any } : t));
-    toast.info(`Task marked as ${newStatus}.`);
+    setUpdatingTaskId(id);
+    try {
+      const response = await fetch('/api/admin/tasks', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: newStatus }),
+      });
+      if (!response.ok) throw new Error('Could not update task status.');
+      const updatedTask: Task = await response.json();
+      setTasks(prev => prev.map(task => task.id === id ? updatedTask : task));
+      toast.success(`Task marked as ${newStatus}.`);
+    } catch {
+      toast.error('Could not update task status.');
+    } finally {
+      setUpdatingTaskId(null);
+    }
   };
 
   return (
@@ -227,6 +243,7 @@ export default function AdminTaskManagement() {
                     variant="ghost"
                     size="icon"
                     onClick={() => handleDeactivate(task.id, task.status)}
+                    disabled={updatingTaskId === task.id}
                     className={`h-9 w-9 rounded-xl ${
                       task.status === 'active'
                         ? 'text-terra hover:bg-terra/5'

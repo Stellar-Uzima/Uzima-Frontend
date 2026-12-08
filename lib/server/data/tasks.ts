@@ -9,7 +9,15 @@ export interface AdminTask {
   status: 'active' | 'inactive';
   createdAt: string;
   deletedAt: string | null;
+  proofType?: 'self-report' | 'photo';
+  whyItMatters?: string;
+  steps?: { title: string; description?: string }[];
+  isTraditional?: boolean;
+  culture?: string;
 }
+
+export type CreateTaskInput = Pick<AdminTask, 'title' | 'category' | 'rewardXLM'> &
+  Partial<Pick<AdminTask, 'proofType' | 'whyItMatters' | 'steps' | 'isTraditional' | 'culture'>>;
 
 const FILE = 'admin/tasks.json';
 
@@ -28,11 +36,7 @@ export async function getTasks(): Promise<AdminTask[]> {
   return tasks.filter(t => !t.deletedAt);
 }
 
-export async function createTask(input: {
-  title: string;
-  category: string;
-  rewardXLM: number;
-}): Promise<AdminTask> {
+export async function createTask(input: CreateTaskInput): Promise<AdminTask> {
   return withFileLock(FILE, async () => {
     const tasks = await readCollection(FILE, SEED);
     const newTask: AdminTask = {
@@ -40,6 +44,11 @@ export async function createTask(input: {
       title: input.title,
       category: input.category,
       rewardXLM: input.rewardXLM,
+      proofType: input.proofType,
+      whyItMatters: input.whyItMatters,
+      steps: input.steps,
+      isTraditional: input.isTraditional,
+      culture: input.culture,
       status: 'active',
       createdAt: new Date().toISOString().split('T')[0],
       deletedAt: null,
@@ -61,5 +70,20 @@ export async function softDeleteTask(id: string): Promise<boolean> {
     task.deletedAt = new Date().toISOString();
     await writeCollection(FILE, tasks);
     return true;
+  });
+}
+
+export async function setTaskStatus(
+  id: string,
+  status: AdminTask['status'],
+): Promise<AdminTask | null> {
+  return withFileLock(FILE, async () => {
+    const tasks = await readCollection(FILE, SEED);
+    const task = tasks.find((item) => item.id === id && !item.deletedAt);
+    if (!task) return null;
+
+    task.status = status;
+    await writeCollection(FILE, tasks);
+    return task;
   });
 }

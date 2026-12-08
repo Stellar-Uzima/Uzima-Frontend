@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a reproducible problem in Stellar Uzima.
+labels: [bug, frontend]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open ...\n2. Select ...\n3. Observe ..."
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Route and device
+      placeholder: "/tasks, Android Chrome"
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or logs
+      description: Remove personal health information, wallet data, tokens, and other secrets.

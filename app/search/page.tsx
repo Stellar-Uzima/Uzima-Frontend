@@ -7,7 +7,7 @@ import healers from "@/lib/mock/healers";
 import tasks from "@/lib/mock/tasks";
 import knowledge from "@/lib/mock/knowledge";
 
-function filter(items: any[], query: string) {
+function filter<T extends { id: string }>(items: T[], query: string): T[] {
   return items.filter((item) =>
     JSON.stringify(item)
       .toLowerCase()

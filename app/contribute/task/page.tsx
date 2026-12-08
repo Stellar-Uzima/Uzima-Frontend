@@ -189,7 +189,7 @@ export default function ContributeTaskPage() {
           <WifiOff className="w-5 h-5 text-[#B88A20]" />
           <div className="flex-1">
             <p className="text-sm font-semibold text-[#1A1A1A]">
-              You're currently offline
+              You&apos;re currently offline
             </p>
             <p className="text-xs text-muted-foreground">
               Your task will be saved locally and synced when you reconnect

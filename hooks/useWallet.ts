@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "@/components/ui/use-toast";
 
-let freighterApi: any = null;
-
 export function useWallet() {
   const [isInstalled, setIsInstalled] = useState<boolean>(false);
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
@@ -18,14 +16,7 @@ export function useWallet() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const installed = (window as any).freighter !== undefined;
-    setIsInstalled(installed);
-    // lazy require so SSR won't break
-    try {
-      freighterApi = require("@stellar/freighter-api");
-    } catch (err) {
-      // ignore
-    }
+    setIsInstalled("freighter" in window);
   }, []);
 
   // The server is the source of truth for "is a wallet connected", keyed by
@@ -72,7 +63,7 @@ export function useWallet() {
 
     setIsConnecting(true);
     try {
-      const { requestAccess, getAddress } = freighterApi || (await import("@stellar/freighter-api"));
+      const { requestAccess, getAddress } = await import("@stellar/freighter-api");
       await requestAccess();
       const addr = await getAddress();
       if (addr && addr.address) {
@@ -106,8 +97,8 @@ export function useWallet() {
         return addr.address;
       }
       throw new Error("No address returned");
-    } catch (err: any) {
-      const message = err?.message || String(err);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
       if (/locked|extension locked/i.test(message)) {
         toast?.({ title: "Freighter locked", description: "Unlock Freighter and try again", variant: "error" });
       } else if (/denied|user rejected/i.test(message)) {

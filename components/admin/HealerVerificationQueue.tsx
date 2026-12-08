@@ -18,15 +18,18 @@ interface VerificationRequest {
 export default function HealerVerificationQueue() {
   const [requests, setRequests] = useState<VerificationRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actingOn, setActingOn] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchRequests() {
       try {
         const response = await fetch('/api/admin/healers/verification');
+        if (!response.ok) throw new Error('Could not load verification requests.');
         const data = await response.json();
         setRequests(data);
       } catch (error) {
-        console.error('Failed to fetch requests:', error);
+        setLoadError(error instanceof Error ? error.message : 'Could not load verification requests.');
       } finally {
         setLoading(false);
       }
@@ -36,17 +39,19 @@ export default function HealerVerificationQueue() {
 
   const handleAction = async (id: string, action: 'approve' | 'reject') => {
     try {
-      const response = await fetch('/api/admin/healers/verify', {
+      setActingOn(id);
+      const response = await fetch('/api/admin/healers/verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, action }),
       });
-      if (response.ok) {
-        setRequests(prev => prev.filter(r => r.id !== id));
-        toast.success(`Healer ${action === 'approve' ? 'approved' : 'rejected'} successfully.`);
-      }
-    } catch (error) {
+      if (!response.ok) throw new Error('Failed to process the verification request.');
+      setRequests(prev => prev.filter(r => r.id !== id));
+      toast.success(`Healer ${action === 'approve' ? 'approved' : 'rejected'} successfully.`);
+    } catch {
       toast.error('Failed to process action.');
+    } finally {
+      setActingOn(null);
     }
   };
 
@@ -73,6 +78,8 @@ export default function HealerVerificationQueue() {
           [...Array(2)].map((_, i) => (
             <div key={i} className="h-28 sm:h-32 bg-gray-50 rounded-2xl animate-pulse" />
           ))
+        ) : loadError ? (
+          <p role="alert" className="py-10 text-center text-sm text-destructive">{loadError}</p>
         ) : requests.length === 0 ? (
           <div className="py-16 sm:py-20 text-center text-muted">
             No pending verification requests.
@@ -138,6 +145,7 @@ export default function HealerVerificationQueue() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
                 <Button
                   onClick={() => handleAction(request.id, 'reject')}
+                  disabled={actingOn === request.id}
                   variant="outline"
                   className="rounded-xl border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600 hover:border-red-300 transition-all font-medium w-full sm:w-auto"
                 >
@@ -145,6 +153,7 @@ export default function HealerVerificationQueue() {
                 </Button>
                 <Button
                   onClick={() => handleAction(request.id, 'approve')}
+                  disabled={actingOn === request.id}
                   className="rounded-xl bg-sage hover:bg-forest text-white transition-all font-medium w-full sm:w-auto"
                 >
                   <CheckCircle2 className="w-4 h-4 mr-2 shrink-0" /> Approve

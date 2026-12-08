@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import { cn } from '@/lib/utils';
-import { Dumbbell, Salad, HeartPulse, Brain, Bed, Droplets } from 'lucide-react';
+import { Dumbbell, Salad, HeartPulse, Brain, Bed, Droplets, type LucideIcon } from 'lucide-react';
 
-const GOALS: { key: string; label: string; icon: React.ComponentType<any> }[] = [
+const GOALS: { key: string; label: string; icon: LucideIcon }[] = [
 	{ key: 'nutrition', label: 'Nutrition', icon: Salad },
 	{ key: 'exercise', label: 'Exercise', icon: Dumbbell },
 	{ key: 'mental_health', label: 'Mental Health', icon: Brain },

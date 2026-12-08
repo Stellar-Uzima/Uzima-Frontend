@@ -57,7 +57,7 @@ export default function UzimaAngelsSection() {
 
           <p className="text-earth/70 max-w-2xl mx-auto text-sm leading-relaxed animate-fadeUp"
             style={{ animationDelay: '0.2s' }}>
-            Meet the champions extending Stellar Uzima's mission to rural communities across Africa. These sponsors are bringing health, wealth, and community to underserved regions, one village at a time.
+            Meet the champions extending Stellar Uzima&apos;s mission to rural communities across Africa. These sponsors are bringing health, wealth, and community to underserved regions, one village at a time.
           </p>
         </div>
 

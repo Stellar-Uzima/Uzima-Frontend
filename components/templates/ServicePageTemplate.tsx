@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { Check } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { BookOpen, Stethoscope, Coins, Building2 } from 'lucide-react';
 
 export interface Feature {
   icon: React.ReactNode;
@@ -136,7 +135,7 @@ export const ServicePageTemplate: React.FC<ServicePageProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {testimonials.map((t, i) => (
             <div key={i} className="p-6 border rounded-lg">
-              <p className="text-gray-600">"{t.content}"</p>
+              <p className="text-gray-600">&quot;{t.content}&quot;</p>
               <p className="mt-4 font-semibold">{t.name}</p>
               <p className="text-gray-500">{t.role}</p>
             </div>

@@ -11,7 +11,6 @@ import {
   EyeOff,
   Gift,
   Loader2,
-  AlertCircle,
   CheckCircle2,
   XCircle,
 } from "lucide-react";
@@ -334,7 +333,8 @@ export default function SignUpForm({ initialReferralCode = null }: SignUpFormPro
     setIsLoading(true);
     setGlobalError(null);
 
-    const { referralCode, confirmPassword: _confirmPassword, ...account } = data;
+    const { referralCode, confirmPassword, ...account } = data;
+    void confirmPassword;
 
     // Referral attribution travels with the account payload; the backend awards
     // the XLM once the referred user completes their first task.

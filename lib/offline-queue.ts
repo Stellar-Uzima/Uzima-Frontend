@@ -7,7 +7,7 @@ const TASK_STORE = "pending-tasks";
 
 export interface PendingTask {
   id: string;
-  data: any;
+  data: unknown;
   evidencePhoto?: string; // Extended to carry base64/blob evidence reference
   timestamp: number;
   retries: number;
@@ -41,14 +41,20 @@ class OfflineTaskQueue {
     });
   }
 
-  async addTask(taskData: any): Promise<string> {
+  async addTask(taskData: unknown): Promise<string> {
     await this.init();
     if (!this.db) throw new Error("Database not initialized");
 
     const task: PendingTask = {
       id: `task-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       data: taskData,
-      evidencePhoto: taskData.evidencePhoto,
+      evidencePhoto:
+        typeof taskData === "object" &&
+        taskData !== null &&
+        "evidencePhoto" in taskData &&
+        typeof taskData.evidencePhoto === "string"
+          ? taskData.evidencePhoto
+          : undefined,
       timestamp: Date.now(),
       retries: 0,
       status: "pending",
@@ -231,7 +237,7 @@ export class TaskSyncManager {
               await offlineTaskQueue.updateTaskStatus(task.id, "failed");
             }
           }
-        } catch (error) {
+        } catch {
           await offlineTaskQueue.incrementRetries(task.id);
           await offlineTaskQueue.updateTaskStatus(task.id, "pending");
         }
@@ -257,11 +263,11 @@ export const taskSyncManager = new TaskSyncManager();
 export type SyncEvent =
   | { type: "sync-start" }
   | { type: "sync-complete" }
-  | { type: "sync-error"; error: any }
+  | { type: "sync-error"; error: unknown }
   | { type: "task-synced"; taskId: string; success: boolean; error?: string };
 
 export function useOfflineTaskQueue() {
-  const queueTask = async (taskData: any) => {
+  const queueTask = async (taskData: unknown) => {
     return await offlineTaskQueue.addTask(taskData);
   };
 

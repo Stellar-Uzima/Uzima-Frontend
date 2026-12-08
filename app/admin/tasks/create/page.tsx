@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Plus, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowLeft, Plus, Sparkles } from "lucide-react";
 
 import Navigation from "@/components/navigation";
 import Footer from "@/components/footer";
@@ -25,6 +25,8 @@ export default function CreateTaskPage() {
   const router = useRouter();
   const [step, setStep] = useState<"template" | "form">("template");
   const [selectedTemplate, setSelectedTemplate] = useState<TaskTemplate | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState<TaskFormData>({
     title: "",
     category: "",
@@ -66,7 +68,7 @@ export default function CreateTaskPage() {
     setStep("form");
   };
 
-  const handleInputChange = (field: keyof TaskFormData, value: any) => {
+  const handleInputChange = <K extends keyof TaskFormData>(field: K, value: TaskFormData[K]) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -93,12 +95,30 @@ export default function CreateTaskPage() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Here you would typically submit the data to your API
-    console.log("Task data:", formData);
-    // For now, just navigate back
-    router.push("/admin");
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const { xlmReward, ...taskDetails } = formData;
+      const response = await fetch("/api/admin/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...taskDetails, rewardXLM: xlmReward }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error ?? "Could not create the task");
+      }
+
+      router.push("/admin");
+      router.refresh();
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Could not create the task");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -191,6 +211,12 @@ export default function CreateTaskPage() {
           ) : (
             /* Form Step */
             <form onSubmit={handleSubmit} className="space-y-6">
+              {submitError && (
+                <p role="alert" className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  {submitError}
+                </p>
+              )}
               {selectedTemplate && (
                 <div className="bg-[#F5E6D9] border border-[#E8D4C0] rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
@@ -253,7 +279,7 @@ export default function CreateTaskPage() {
                         step="0.1"
                         min="0"
                         value={formData.xlmReward}
-                        onChange={(e) => handleInputChange("xlmReward", parseFloat(e.target.value))}
+                        onChange={(e) => handleInputChange("xlmReward", Number(e.target.value))}
                         className="w-full px-4 py-2 border border-[#E8D4C0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C05A2B]"
                         required
                       />
@@ -267,7 +293,12 @@ export default function CreateTaskPage() {
                       </label>
                       <select
                         value={formData.proofType}
-                        onChange={(e) => handleInputChange("proofType", e.target.value)}
+                        onChange={(e) => {
+                          const proofType = e.target.value;
+                          if (proofType === "photo" || proofType === "self-report") {
+                            handleInputChange("proofType", proofType);
+                          }
+                        }}
                         className="w-full px-4 py-2 border border-[#E8D4C0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C05A2B]"
                         required
                       >
@@ -408,9 +439,10 @@ export default function CreateTaskPage() {
                   </Button>
                   <Button
                     type="submit"
+                    disabled={isSubmitting}
                     className="bg-[#C05A2B] hover:bg-[#A04A22] text-white"
                   >
-                    Create Task
+                    {isSubmitting ? "Creating..." : "Create Task"}
                   </Button>
                 </div>
               </div>

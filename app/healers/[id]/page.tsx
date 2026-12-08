@@ -73,6 +73,15 @@ export default function HealerProfilePage() {
     setAvailabilityState(activeHealer?.availability ?? []);
   }, [healerId]);
 
+  const bookingHealer = useMemo(() => {
+    if (!healer) return null;
+
+    return {
+      ...healer,
+      availability: availabilityState,
+    };
+  }, [availabilityState, healer]);
+
   if (!healer) {
     return (
       <ErrorBoundary componentName="HealerNotFound" variant="page">
@@ -126,15 +135,6 @@ export default function HealerProfilePage() {
     });
     setSelectedSlot(null);
   };
-
-  const bookingHealer = useMemo(() => {
-    if (!healer) return null;
-
-    return {
-      ...healer,
-      availability: availabilityState,
-    };
-  }, [availabilityState, healer]);
 
   return (
     <ErrorBoundary componentName="HealerProfilePage" variant="page">

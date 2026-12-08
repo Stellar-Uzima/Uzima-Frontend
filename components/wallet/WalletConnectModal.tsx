@@ -39,7 +39,7 @@ export default function WalletConnectModal({
           setTimeout(() => window.location.reload(), 400);
         } catch {}
       }
-    } catch (err) {
+    } catch {
       toast?.({ title: "Error", description: "Could not connect to Freighter", variant: "error" });
     }
   }

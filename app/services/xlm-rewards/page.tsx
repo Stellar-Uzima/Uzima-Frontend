@@ -1,6 +1,7 @@
 import Navigation from '@/components/navigation'
 import Footer from '@/components/footer'
 import { EmptyState } from '@/components/ui/EmptyState'
+import Link from 'next/link'
 
 export default function XLMRewardsPage() {
   const rewardCategories = [
@@ -83,13 +84,13 @@ export default function XLMRewardsPage() {
       
       <main className="pt-32">
         {/* Hero Section */}
-        <section className="bg-gradient-to-br from-gold/20 to-terra/20 px-20 py-20">
+        <section className="bg-gradient-to-br from-gold/20 to-terra/20 px-4 py-16 sm:px-6 sm:py-20 lg:px-20">
           <div className="max-w-7xl mx-auto">
             <div className="mb-8">
               <div className="inline-block bg-gold/20 text-gold px-4 py-2 rounded-full text-sm font-bold mb-4">
                 EARN REAL VALUE
               </div>
-              <h1 className="font-serif text-5xl font-bold text-earth mb-6 text-balance">
+              <h1 className="font-serif text-4xl font-bold text-earth mb-6 text-balance sm:text-5xl">
                 XLM Rewards Program
               </h1>
               <p className="text-xl text-muted max-w-2xl leading-relaxed">
@@ -100,7 +101,7 @@ export default function XLMRewardsPage() {
         </section>
 
         {/* Stats Section */}
-        <section className="px-20 py-20 bg-earth text-cream">
+        <section className="px-4 py-16 bg-earth text-cream sm:px-6 sm:py-20 lg:px-20">
           <div className="max-w-7xl mx-auto">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               {stats.map((stat, index) => (
@@ -114,7 +115,7 @@ export default function XLMRewardsPage() {
         </section>
 
         {/* Reward Categories */}
-        <section className="px-20 py-20 bg-white">
+        <section className="px-4 py-16 bg-white sm:px-6 sm:py-20 lg:px-20">
           <div className="max-w-7xl mx-auto">
             <h2 className="font-serif text-4xl font-bold text-earth mb-12 text-center">
               How to Earn XLM
@@ -141,7 +142,7 @@ export default function XLMRewardsPage() {
         </section>
 
         {/* Redemption Options */}
-        <section className="px-20 py-20 bg-cream">
+        <section className="px-4 py-16 bg-cream sm:px-6 sm:py-20 lg:px-20">
           <div className="max-w-7xl mx-auto">
             <h2 className="font-serif text-4xl font-bold text-earth mb-12 text-center">
               Redeem Your Rewards
@@ -164,7 +165,7 @@ export default function XLMRewardsPage() {
         </section>
 
         {/* Why Choose XLM */}
-        <section className="px-20 py-20 bg-earth text-cream">
+        <section className="px-4 py-16 bg-earth text-cream sm:px-6 sm:py-20 lg:px-20">
           <div className="max-w-7xl mx-auto">
             <h2 className="font-serif text-4xl font-bold mb-12 text-center">
               Why XLM Rewards?
@@ -182,7 +183,7 @@ export default function XLMRewardsPage() {
         </section>
 
         {/* Security Section */}
-        <section className="px-20 py-20 bg-white">
+        <section className="px-4 py-16 bg-white sm:px-6 sm:py-20 lg:px-20">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="font-serif text-4xl font-bold text-earth mb-6">
               Secure & Transparent
@@ -229,13 +230,13 @@ export default function XLMRewardsPage() {
         </section>
 
         {/* CTA Section */}
-        <section className="px-20 py-20 bg-gradient-to-r from-terra to-gold">
+        <section className="px-4 py-16 bg-gradient-to-r from-terra to-gold sm:px-6 sm:py-20 lg:px-20">
           <div className="max-w-4xl mx-auto text-center text-white">
             <h2 className="font-serif text-4xl font-bold mb-4">Start Earning Today</h2>
             <p className="text-lg mb-8 text-white/90">Join thousands of Africans earning real value through Stellar Uzima. Transform your health, wealth, and community while building financial independence.</p>
-            <button className="bg-white text-earth font-bold px-8 py-4 rounded-full hover:bg-cream transition-all duration-300 hover:shadow-lg text-lg">
+            <Link href="/signup" className="inline-flex bg-white text-earth font-bold px-8 py-4 rounded-full hover:bg-cream transition-all duration-300 hover:shadow-lg text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               Join Now
-            </button>
+            </Link>
           </div>
         </section>
       </main>

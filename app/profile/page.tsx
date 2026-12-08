@@ -22,6 +22,7 @@ import { ReferralStats } from '@/components/profile/ReferralStats';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { generateReferralCode, normalizeReferralCode } from '@/lib/referral';
 import { mockReferralSummary, ReferralSummary } from '@/lib/mock/referrals';
+import { logError } from '@/lib/error-logger';
 
 const WalletConnectModal = dynamic(
 	() => import('@/components/wallet/WalletConnectModal'),
@@ -91,8 +92,9 @@ export default function ProfilePage() {
 				setTotalXlmEarned(data.totalXlmEarned ?? 0);
 				setReferralCode(normalizeReferralCode(data.referralCode));
 				if (data.notifications) setNotifications(data.notifications);
-			} catch (e) {
-				// Optional: show a toast
+			} catch (error) {
+				logError(error instanceof Error ? error : new Error(String(error)), { componentName: 'ProfilePage', action: 'load' });
+				toast?.({ title: 'Could not load profile', description: 'Please try again later.', variant: 'error' });
 			} finally {
 				if (isMounted) setLoading(false);
 			}
@@ -141,7 +143,8 @@ export default function ProfilePage() {
 			if (!res.ok) throw new Error('Save failed');
 			toast?.({ title: 'Profile saved' });
 			router.refresh?.();
-		} catch (err) {
+		} catch (error) {
+			logError(error instanceof Error ? error : new Error(String(error)), { componentName: 'ProfilePage', action: 'save' });
 			toast?.({ title: 'Error', description: 'Could not save profile', variant: 'error' });
 		} finally {
 			setSaving(false);

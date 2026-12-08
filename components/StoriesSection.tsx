@@ -50,7 +50,7 @@ export default function StoriesSection() {
 
               {/* Quote icon */}
               <div className="text-5xl text-terra/20 mb-4">
-                "
+                &quot;
               </div>
 
               {/* Quote */}

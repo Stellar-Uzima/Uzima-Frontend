@@ -44,10 +44,6 @@ function avatarColour(index: number) {
   return AVATAR_COLOURS[index % AVATAR_COLOURS.length];
 }
 
-function getInitials(name: string) {
-  return name.slice(0, 2).toUpperCase();
-}
-
 function getRelativeTime(date: Date): string {
   const now = new Date();
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);

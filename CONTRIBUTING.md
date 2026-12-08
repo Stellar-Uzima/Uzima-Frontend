@@ -1,54 +1,56 @@
-# Contributing to Drip Open Source
+# Contributing
 
-Welcome to the Drip Open Source project! We’re excited to have you contribute. This guide will help you get started and ensure contributions are consistent, high-quality, and aligned with our project goals.
+Thanks for helping improve Stellar Uzima. Contributions should preserve existing user-facing features and be clear about whether behavior is backed by a real service or sample data.
 
----
+## Getting started
 
-## Table of Contents
-- [Welcome](#welcome)
-- [Code of Conduct](#code-of-conduct)
-- [Getting Started](#getting-started)
-- [How to Contribute](#how-to-contribute)
-  - [Reporting Issues](#reporting-issues)
-  - [Submitting Pull Requests](#submitting-pull-requests)
-  - [Branching Strategy](#branching-strategy)
-- [Coding Guidelines](#coding-guidelines)
-  - [Style Guide](#style-guide)
-  - [Commit Messages](#commit-messages)
-- [Testing](#testing)
-- [Documentation](#documentation)
-- [Communication Channels](#communication-channels)
-- [Resources](#resources)
-- [Acknowledgements](#acknowledgements)
+1. Fork and clone this repository.
+2. Use Node.js 22+ and run `npm ci`.
+3. Copy `.env.example` to `.env.local`. Admin credentials are optional for ordinary frontend work.
+4. Run `npm run dev` and open `http://localhost:3000`.
+5. Choose a focused issue or describe the problem you plan to address before starting a large change.
 
----
+## Folder guide
 
-## Welcome
+- `app/`: App Router pages, layouts, and API route handlers
+- `components/`: reusable UI and feature-specific components
+- `context/`, `providers/`: shared React state and provider setup
+- `hooks/`: client hooks and browser integrations
+- `lib/`: domain utilities, mock data, and server-only data access
+- `lib/server/`: server code; do not import it into client components
+- `public/`, `worker/`: static assets and PWA worker source
+- `tests/`: focused Vitest unit and component tests
+- `docs/`: contributor-facing project material
 
-Thank you for your interest in contributing to Drip Open Source!  
-Drip is an open-source platform built to help developers, users, and contributors collaborate on building scalable and maintainable solutions.  
+## Coding conventions
 
-By contributing, you help us improve the project and make it accessible to a wider audience. Contributions can include:  
-- Bug fixes  
-- New features  
-- Documentation improvements  
-- Examples and tutorials  
+- Follow the nearby TypeScript, React, Tailwind, and naming patterns.
+- Keep server-only secrets and Node APIs out of client components. Public `NEXT_PUBLIC_*` values are shipped to browsers.
+- Validate API input at the route boundary and return an appropriate non-success status for invalid or failed operations.
+- Keep loading, empty, success, and error states explicit for asynchronous UI.
+- Use semantic HTML, accessible names, keyboard-operable controls, visible focus, and mobile-first layouts.
+- Avoid `any`; use the smallest accurate type. Prefer existing shared components and helpers over duplicates.
+- Do not describe mock or local data as live, verified, or on-chain.
+- Add a focused test for new behavior or a regression, and update directly related docs.
 
-We value all contributions, no matter the size.  
+## Checks
 
----
+Before opening a pull request, run:
 
-## Code of Conduct
+```bash
+npm run lint
+npm run type-check
+npm test
+npm run build
+```
 
-We expect all contributors to follow our [Code of Conduct](https://github.com/drip-os/drip/blob/main/CODE_OF_CONDUCT.md).  
-Respect, collaboration, and professionalism are mandatory in all discussions and contributions.  
+## Pull requests and commits
 
----
+- Keep changes cohesive and explain the user-visible result and relevant limitations.
+- Link related issues, include screenshots for visible UI changes, and list checks run.
+- Do not commit generated secrets, `.env.local`, build output, or dependency archives unless explicitly required.
+- Use descriptive commit subjects (for example `fix: persist task form submissions` or `docs: clarify Stellar integration status`).
 
-## Getting Started
+## Reporting issues
 
-To start contributing:  
-1. Fork the repository from GitHub.  
-2. Clone your fork locally:
-   ```bash
-   git clone https://github.com/<your-username>
+Use the bug report or feature request templates. Include reproduction steps, expected and actual behavior, affected route/device, and relevant logs without exposing personal health information, access tokens, or wallet secrets.
